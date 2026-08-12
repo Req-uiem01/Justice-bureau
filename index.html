@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Junior Justice Bureau — Criminal Liability Case Files</title>
+<style>
+:root{
+  --ink:#141d33;
+  --ink-2:#1f2c4d;
+  --parchment:#f6f1e2;
+  --parchment-2:#efe6cc;
+  --brass:#c79a2b;
+  --brass-light:#e6c463;
+  --crimson:#8c2f39;
+  --forest:#33553a;
+  --charcoal:#241f18;
+  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --body-font: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono: 'Courier New', monospace;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--body-font);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(199,154,43,0.09), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(140,47,57,0.10), transparent 45%),
+    var(--ink);
+  color:var(--parchment);
+  min-height:100vh;
+  line-height:1.5;
+}
+
+.app{
+  max-width:920px;
+  margin:0 auto;
+  padding:28px 20px 60px;
+}
+
+/* ===== Header / Docket bar ===== */
+.masthead{
+  text-align:center;
+  padding:18px 10px 22px;
+  border-bottom:2px solid var(--brass);
+  margin-bottom:22px;
+  position:relative;
+}
+.masthead .seal{
+  width:56px;height:56px;
+  margin:0 auto 10px;
+  border-radius:50%;
+  border:2px solid var(--brass);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;
+  background:radial-gradient(circle, var(--ink-2), var(--ink));
+}
+.masthead h1{
+  font-family:var(--serif);
+  font-size:clamp(22px,4vw,32px);
+  letter-spacing:0.5px;
+  margin:0 0 4px;
+  color:var(--parchment);
+}
+.masthead p.sub{
+  margin:0;
+  color:var(--brass-light);
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.docket{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:18px 0 6px;
+}
+.docket .tab{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:1px;
+  padding:5px 10px;
+  border:1px solid rgba(230,196,99,0.35);
+  border-radius:3px;
+  color:rgba(246,241,226,0.45);
+  text-transform:uppercase;
+}
+.docket .tab.active{
+  color:var(--ink);
+  background:var(--brass);
+  border-color:var(--brass);
+  font-weight:700;
+}
+.docket .tab.done{
+  color:var(--brass-light);
+  border-color:var(--brass-light);
+}
+
+/* ===== Cards / screens ===== */
+.card{
+  background:var(--parchment);
+  color:var(--charcoal);
+  border-radius:6px;
+  padding:clamp(20px,4vw,40px);
+  box-shadow:0 18px 45px rgba(0,0,0,0.35);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg, var(--brass), var(--crimson), var(--forest), var(--brass));
+}
+.screen{display:none;}
+.screen.active{display:block; animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+h2.title{
+  font-family:var(--serif);
+  font-size:clamp(20px,3.4vw,28px);
+  margin:0 0 6px;
+  color:var(--ink);
+}
+p.lede{
+  color:#4a4238;
+  margin:0 0 22px;
+  font-size:15px;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  color:var(--crimson);
+  font-weight:700;
+  margin-bottom:6px;
+  display:block;
+}
+
+/* ===== Buttons ===== */
+.btn{
+  font-family:var(--body-font);
+  font-weight:700;
+  font-size:14.5px;
+  padding:12px 26px;
+  border-radius:3px;
+  border:2px solid var(--ink);
+  background:var(--ink);
+  color:var(--parchment);
+  cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+  letter-spacing:0.3px;
+}
+.btn:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(20,29,51,0.3);}
+.btn:active{transform:translateY(0);}
+.btn.gold{background:var(--brass); border-color:var(--brass); color:var(--charcoal);}
+.btn.outline{background:transparent; color:var(--ink);}
+.btn:disabled{opacity:0.4; cursor:not-allowed; transform:none; box-shadow:none;}
+.btn-row{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap;}
+
+/* ===== Welcome screen ===== */
+.badge-preview{
+  display:flex; gap:14px; flex-wrap:wrap; margin:22px 0;
+}
+.badge-chip{
+  border:1.5px dashed var(--brass);
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:12.5px;
+  color:var(--ink);
+  display:flex; align-items:center; gap:8px;
+  background:rgba(199,154,43,0.08);
+}
+.badge-chip .ic{font-size:18px;}
+
+/* ===== Questions ===== */
+.qblock{
+  border-top:1px solid rgba(36,31,24,0.12);
+  padding:20px 0;
+}
+.qblock:first-of-type{border-top:none;}
+.qnum{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--crimson);
+  font-weight:700;
+}
+.qtext{
+  font-size:16px;
+  font-weight:600;
+  margin:4px 0 12px;
+  color:var(--ink);
+}
+.options{display:flex; flex-direction:column; gap:8px;}
+.opt{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px;
+  border:1.5px solid rgba(36,31,24,0.18);
+  border-radius:5px;
+  cursor:pointer;
+  font-size:14.5px;
+  background:#fffdf7;
+  transition:border-color .15s ease, background .15s ease;
+}
+.opt:hover{border-color:var(--brass);}
+.opt.selected{border-color:var(--ink); background:var(--parchment-2); font-weight:700;}
+.opt input{accent-color:var(--ink);}
+
+.scale-row{display:flex; gap:8px; flex-wrap:wrap;}
+.scale-opt{
+  flex:1; min-width:70px; text-align:center;
+  padding:10px 6px; border-radius:5px;
+  border:1.5px solid rgba(36,31,24,0.18);
+  cursor:pointer; font-size:13px; background:#fffdf7;
+}
+.scale-opt.selected{background:var(--ink); color:var(--parchment); border-color:var(--ink); font-weight:700;}
+
+/* ===== Progress / score bits ===== */
+.progressbar{
+  height:8px; background:rgba(36,31,24,0.1); border-radius:5px; overflow:hidden; margin:4px 0 20px;
+}
+.progressbar > div{height:100%; background:var(--brass); transition:width .3s ease;}
+
+.stat-row{display:flex; gap:14px; flex-wrap:wrap; margin:18px 0;}
+.stat-box{
+  flex:1; min-width:120px;
+  background:var(--ink); color:var(--parchment);
+  border-radius:6px; padding:16px;
+  text-align:center;
+}
+.stat-box .num{font-family:var(--serif); font-size:30px; font-weight:800; color:var(--brass-light);}
+.stat-box .lbl{font-size:11.5px; text-transform:uppercase; letter-spacing:1px; opacity:0.75; margin-top:2px;}
+
+/* ===== Game specific ===== */
+.hud{
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:10px;
+  margin-bottom:18px;
+  padding-bottom:14px;
+  border-bottom:1.5px dashed rgba(36,31,24,0.2);
+}
+.hud .pts{font-family:var(--serif); font-weight:800; font-size:20px; color:var(--ink);}
+.timer{
+  font-family:var(--mono); font-weight:700; font-size:18px;
+  color:var(--crimson); border:2px solid var(--crimson); border-radius:5px; padding:4px 12px;
+}
+.timer.low{animation:pulse 0.9s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+.case-file{
+  background:#fffdf7;
+  border:1.5px solid rgba(36,31,24,0.15);
+  border-left:6px solid var(--crimson);
+  border-radius:4px;
+  padding:16px 18px;
+  margin-bottom:16px;
+}
+.case-file .tag{
+  font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:1.5px;
+  color:var(--crimson); font-weight:700;
+}
+.case-file p{margin:8px 0 0; font-size:15px; color:var(--charcoal);}
+
+.bin-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-top:14px;}
+.bin{
+  border:2px solid rgba(36,31,24,0.2); border-radius:6px; padding:10px; text-align:center;
+  cursor:pointer; font-weight:700; font-size:13.5px; background:#fffdf7; min-height:52px;
+  display:flex; align-items:center; justify-content:center;
+}
+.bin.justifying{border-color:var(--forest); color:var(--forest);}
+.bin.exempting{border-color:#3a5f8a; color:#3a5f8a;}
+.bin.mitigating{border-color:var(--brass); color:#8a6a10;}
+.bin.aggravating{border-color:var(--crimson); color:var(--crimson);}
+.bin:hover{transform:scale(1.02); box-shadow:0 4px 10px rgba(0,0,0,0.12);}
+
+.feedback{
+  margin-top:14px; padding:10px 14px; border-radius:5px; font-size:14px; font-weight:600; display:none;
+}
+.feedback.correct{background:rgba(51,85,58,0.12); color:var(--forest); display:block;}
+.feedback.wrong{background:rgba(140,47,57,0.1); color:var(--crimson); display:block;}
+
+.level-pill{
+  display:inline-block; font-family:var(--mono); font-size:11px; letter-spacing:1.5px;
+  text-transform:uppercase; color:var(--ink); background:var(--parchment-2);
+  border:1px solid var(--brass); padding:3px 10px; border-radius:20px; margin-bottom:10px;
+}
+
+.gavel-stamp{
+  position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.4) rotate(-15deg);
+  font-size:120px; opacity:0; pointer-events:none; z-index:999; color:var(--crimson);
+}
+.gavel-stamp.show{ animation:stamp .6s ease forwards; }
+@keyframes stamp{
+  0%{opacity:0; transform:translate(-50%,-50%) scale(0.3) rotate(-20deg);}
+  40%{opacity:0.9; transform:translate(-50%,-50%) scale(1.05) rotate(-8deg);}
+  70%{opacity:0.9; transform:translate(-50%,-50%) scale(0.95) rotate(-8deg);}
+  100%{opacity:0; transform:translate(-50%,-50%) scale(0.9) rotate(-8deg);}
+}
+
+.badge-earned{
+  display:inline-flex; align-items:center; gap:10px;
+  background:var(--ink); color:var(--parchment);
+  border-radius:8px; padding:12px 18px; margin:6px 8px 6px 0;
+  border:1.5px solid var(--brass);
+}
+.badge-earned .ic{font-size:24px;}
+.badge-earned .txt{font-size:13px; line-height:1.3;}
+.badge-earned .txt b{display:block; color:var(--brass-light); font-family:var(--serif); font-size:14.5px;}
+
+.case-dots{display:flex; gap:6px; align-items:center;}
+.case-dots .dot{
+  width:11px; height:11px; border-radius:50%;
+  border:2px solid rgba(36,31,24,0.25); background:transparent;
+}
+.case-dots .dot.done{background:var(--forest); border-color:var(--forest);}
+.case-dots .dot.current{background:var(--brass); border-color:var(--brass); box-shadow:0 0 0 3px rgba(199,154,43,0.25);}
+
+.streak{
+  font-weight:800; color:var(--crimson); font-size:14px;
+  background:rgba(140,47,57,0.08); border-radius:20px; padding:4px 10px;
+}
+
+/* Lesson module */
+.lesson-card{
+  background:linear-gradient(180deg, rgba(199,154,43,0.06), transparent 60%);
+  border:1.5px solid rgba(199,154,43,0.4);
+  border-radius:8px; padding:20px 22px; margin-bottom:6px;
+}
+.lesson-card .lesson-icon{font-size:34px; margin-bottom:6px;}
+.lesson-card h2{margin-top:2px;}
+.lesson-points{list-style:none; margin:14px 0 0; padding:0;}
+.lesson-points li{
+  padding:10px 0 10px 30px; position:relative; font-size:14.5px; color:var(--charcoal);
+  border-top:1px dashed rgba(36,31,24,0.15);
+}
+.lesson-points li:first-child{border-top:none;}
+.lesson-points li::before{
+  content:"⚖"; position:absolute; left:0; top:9px; color:var(--brass); font-size:16px;
+}
+.lesson-points b{color:var(--ink);}
+.lesson-tip{
+  margin-top:14px; padding:12px 14px; border-radius:5px;
+  background:rgba(51,85,58,0.08); border-left:4px solid var(--forest);
+  font-size:13.5px; color:var(--forest); font-weight:600;
+}
+
+/* Level clear */
+.clear-stars{font-size:44px; letter-spacing:8px; margin:10px 0 4px;}
+.clear-stars .off{opacity:0.18;}
+.clear-stats{display:flex; gap:14px; flex-wrap:wrap; margin:16px 0;}
+.clear-stats .box{
+  flex:1; min-width:110px; background:var(--parchment-2); border-radius:6px;
+  padding:12px; text-align:center; border:1px solid rgba(36,31,24,0.1);
+}
+.clear-stats .box .n{font-family:var(--serif); font-weight:800; font-size:22px; color:var(--ink);}
+.clear-stats .box .l{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#6a6153;}
+
+/* Toast */
+.toast{
+  position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-10px);
+  background:var(--ink); color:var(--brass-light); border:1.5px solid var(--brass);
+  padding:9px 20px; border-radius:30px; font-weight:700; font-size:13.5px;
+  opacity:0; pointer-events:none; z-index:998; white-space:nowrap;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* Certificate */
+.cert-border{
+  border:3px double var(--brass);
+  border-radius:6px;
+  padding:36px 28px;
+  text-align:center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(199,154,43,0.06), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(199,154,43,0.02) 0 2px, transparent 2px 40px);
+  position:relative;
+}
+.cert-seal{font-size:40px; margin-bottom:6px;}
+.cert-kicker{
+  font-family:var(--mono); font-size:11px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--crimson); font-weight:700; margin:0 0 6px;
+}
+.cert-heading{
+  font-family:var(--serif); font-size:clamp(22px,4vw,30px); color:var(--ink); margin:0 0 18px;
+}
+.cert-line{margin:4px 0; color:#4a4238; font-size:14.5px;}
+.cert-name-input{
+  font-family:var(--serif); font-size:clamp(20px,3.6vw,28px); font-weight:700; color:var(--ink);
+  text-align:center; border:none; border-bottom:2px solid var(--brass); background:transparent;
+  padding:6px 10px; margin:6px 0 14px; width:80%; max-width:420px;
+}
+.cert-name-input:focus{outline:none; border-bottom-color:var(--crimson);}
+.cert-program{font-family:var(--serif); font-size:17px; font-weight:700; color:var(--ink); margin:6px 0 10px;}
+.cert-tier{
+  display:inline-block; font-family:var(--mono); font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--charcoal); background:var(--parchment-2); border:1px solid var(--brass);
+  padding:5px 16px; border-radius:20px; margin-bottom:18px;
+}
+.cert-scores{display:flex; justify-content:center; gap:34px; margin:10px 0 20px;}
+.cert-scores div{font-family:var(--serif); font-size:20px; font-weight:800; color:var(--ink);}
+.cert-scores small{font-family:var(--body-font); font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:#7a7160; font-weight:600;}
+.cert-date{font-size:12.5px; color:#7a7160; margin-top:6px;}
+
+@media print{
+  body *{ visibility:hidden; }
+  #printableCertificate, #printableCertificate *{ visibility:visible; }
+  #printableCertificate{ position:absolute; top:0; left:0; width:100%; box-shadow:none; }
+  .no-print{ display:none !important; }
+  .cert-name-input{ border-bottom:none; }
+}
+
+footer.note{
+  text-align:center; font-size:12px; color:rgba(246,241,226,0.4); margin-top:26px;
+}
+</style>
+</head>
+<body>
+
+<div class="gavel-stamp" id="gavelStamp">⚖️</div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+  <div class="masthead">
+    <button id="soundToggle" onclick="toggleSound()" title="Toggle sound" style="position:absolute; top:18px; right:6px; background:none; border:1px solid var(--brass); color:var(--brass-light); border-radius:5px; padding:6px 10px; cursor:pointer; font-size:15px;">🔊</button>
+    <div class="seal">⚖️</div>
+    <h1>The Junior Justice Bureau</h1>
+    <p class="sub">Criminal Liability Case Files · Grade 7 Training Program</p>
+  </div>
+
+  <div class="docket" id="docket"></div>
+
+  <!-- ============ WELCOME ============ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="card">
+      <span class="eyebrow">Orientation</span>
+      <h2 class="title">Welcome, Trainee Investigator</h2>
+      <p class="lede">You've just been sworn in at the Junior Justice Bureau. Before you head into the field, you'll take a short pre-test, work through five training cases, and then take a post-test to earn your badge. Ready when you are.</p>
+
+      <div class="badge-preview">
+        <div class="badge-chip"><span class="ic">🥉</span> Bronze Gavel</div>
+        <div class="badge-chip"><span class="ic">🥈</span> Silver Scale</div>
+        <div class="badge-chip"><span class="ic">🥇</span> Gold Robe</div>
+        <div class="badge-chip"><span class="ic">🏅</span> Justice Champion</div>
+      </div>
+
+      <p class="lede" style="margin-bottom:0;">You'll need about 15–20 minutes. Have a pencil-and-paper mindset — no real legal knowledge required, just read carefully.</p>
+
+      <div class="btn-row">
+        <button class="btn gold" onclick="goTo('pretest')">Begin Pre-Test →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRETEST ============ -->
+  <div class="screen" id="screen-pretest">
+    <div class="card">
+      <span class="eyebrow">Pre-Test</span>
+      <h2 class="title">What Do You Already Know?</h2>
+      <p class="lede">Answer honestly — this just measures your starting point. Part 1 has right/wrong answers. Part 2 asks how confident you feel (there's no wrong answer there).</p>
+      <div id="pretest-sectionA"></div>
+      <h2 class="title" style="margin-top:10px;">Part 2 · Self-Check</h2>
+      <p class="lede">Rate your confidence: 4 = Very High, 3 = High, 2 = Low, 1 = No Awareness.</p>
+      <div id="pretest-sectionB"></div>
+      <div class="btn-row">
+        <button class="btn gold" id="pretest-submit" onclick="submitTest('pre')" disabled>Submit Pre-Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRETEST RESULT ============ -->
+  <div class="screen" id="screen-pretest-result">
+    <div class="card">
+      <span class="eyebrow">Results</span>
+      <h2 class="title">Pre-Test Complete</h2>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="pre-score">0/10</div><div class="lbl">Knowledge Score</div></div>
+        <div class="stat-box"><div class="num" id="pre-conf">0/20</div><div class="lbl">Confidence Total</div></div>
+      </div>
+      <p class="lede">Now let's head into the field. You'll work through five training cases in the Case Files game.</p>
+      <div class="btn-row">
+        <button class="btn gold" onclick="goTo('gameintro')">Enter the Case Files →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME INTRO ============ -->
+  <div class="screen" id="screen-gameintro">
+    <div class="card">
+      <span class="eyebrow">Field Training</span>
+      <h2 class="title">The Case Files</h2>
+      <p class="lede">Five cases are waiting on your desk. Each one teaches a core idea about criminal liability. Earn points for correct answers — badges unlock as your score climbs. Case 5 is a timed Speed Round, so warm up your brain.</p>
+      <ul style="color:#4a4238; font-size:14.5px; line-height:1.8;">
+        <li><b>Case 1 — What Makes a Felony:</b> dolo (deceit) vs. culpa (fault)</li>
+        <li><b>Case 2 — Stages of a Crime:</b> attempted, frustrated, consummated</li>
+        <li><b>Case 3 — Sort the Circumstance:</b> justifying, exempting, mitigating, aggravating</li>
+        <li><b>Case 4 — Who's Who:</b> principal, accomplice, accessory</li>
+        <li><b>Case 5 — Speed Round:</b> 5-minute timed mixed review</li>
+      </ul>
+      <div class="btn-row">
+        <button class="btn gold" onclick="startGame()">Start Case 1 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div class="screen" id="screen-game">
+    <div class="card">
+      <div class="hud">
+        <div class="pts">⭐ <span id="hud-points">0</span> pts</div>
+        <div class="case-dots" id="case-dots"></div>
+        <div class="streak" id="hud-streak" style="display:none;">🔥 <span id="streak-num">0</span></div>
+        <div id="hud-timer-wrap" style="display:none;"><span class="timer" id="hud-timer">05:00</span></div>
+      </div>
+      <div id="level-pill" class="level-pill">Case 1 of 5</div>
+      <div id="game-content"></div>
+    </div>
+  </div>
+
+  <!-- ============ GAME COMPLETE ============ -->
+  <div class="screen" id="screen-gamecomplete">
+    <div class="card">
+      <span class="eyebrow">Field Training Complete</span>
+      <h2 class="title">All Cases Closed</h2>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="game-final-points">0</div><div class="lbl">Total Points</div></div>
+      </div>
+      <p class="lede">Badges earned:</p>
+      <div id="badges-earned"></div>
+      <p class="lede">Time to prove what stuck — the post-test awaits.</p>
+      <div class="btn-row">
+        <button class="btn gold" onclick="goTo('posttest')">Take the Post-Test →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ POSTTEST ============ -->
+  <div class="screen" id="screen-posttest">
+    <div class="card">
+      <span class="eyebrow">Post-Test</span>
+      <h2 class="title">Show What You've Learned</h2>
+      <p class="lede">Same format as the pre-test. Take your time.</p>
+      <div id="posttest-sectionA"></div>
+      <h2 class="title" style="margin-top:10px;">Part 2 · Self-Check</h2>
+      <p class="lede">Rate your confidence now: 4 = Very High, 3 = High, 2 = Low, 1 = No Awareness.</p>
+      <div id="posttest-sectionB"></div>
+      <div class="btn-row">
+        <button class="btn gold" id="posttest-submit" onclick="submitTest('post')" disabled>Submit Post-Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ POSTTEST RESULT ============ -->
+  <div class="screen" id="screen-posttest-result">
+    <div class="card">
+      <span class="eyebrow">Results</span>
+      <h2 class="title">Post-Test Complete</h2>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="post-score">0/10</div><div class="lbl">Knowledge Score</div></div>
+        <div class="stat-box"><div class="num" id="score-change">+0</div><div class="lbl">Change from Pre-Test</div></div>
+        <div class="stat-box"><div class="num" id="post-conf">0/20</div><div class="lbl">Confidence Total</div></div>
+      </div>
+      <p class="lede">Last step: tell us what you thought of the Bureau's training website.</p>
+      <div class="btn-row">
+        <button class="btn gold" onclick="goTo('evaluation')">Give Feedback →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ EVALUATION ============ -->
+  <div class="screen" id="screen-evaluation">
+    <div class="card">
+      <span class="eyebrow">Exit Survey</span>
+      <h2 class="title">Evaluate the Bureau's Training Site</h2>
+      <p class="lede">5 = Strongly Agree · 4 = Agree · 3 = Neutral · 2 = Disagree · 1 = Strongly Disagree</p>
+      <div id="eval-content"></div>
+      <div class="btn-row">
+        <button class="btn gold" id="eval-submit" onclick="finishEvaluation()" disabled>Submit & Get My Badge →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CERTIFICATE ============ -->
+  <div class="screen" id="screen-certificate">
+    <div class="card" style="text-align:center;">
+      <span class="eyebrow">Your Results</span>
+      <h2 class="title" id="cert-title">Training Complete</h2>
+      <div style="font-size:60px; margin:14px 0;" id="cert-icon">🏅</div>
+      <p class="lede" id="cert-body">You've completed the Junior Justice Bureau training program.</p>
+      <p class="lede" id="cert-growth" style="font-weight:600; color:var(--ink);"></p>
+      <div class="stat-row">
+        <div class="stat-box"><div class="num" id="cert-pre">0</div><div class="lbl">Pre-Test</div></div>
+        <div class="stat-box"><div class="num" id="cert-post">0</div><div class="lbl">Post-Test</div></div>
+        <div class="stat-box"><div class="num" id="cert-points">0</div><div class="lbl">Case Points</div></div>
+      </div>
+      <p class="lede" style="margin-bottom:6px;">Field Training badges earned in the Case Files:</p>
+      <div id="cert-game-badges" style="margin-bottom:6px;"></div>
+      <p id="submit-status" style="font-size:12px; color:#7a7160; margin-top:12px;"></p>
+    </div>
+
+    <div class="card" id="printableCertificate" style="margin-top:22px;">
+      <div class="cert-border">
+        <div class="cert-seal">⚖️</div>
+        <p class="cert-kicker">The Junior Justice Bureau</p>
+        <h2 class="cert-heading">Certificate of Completion</h2>
+        <p class="cert-line">This certifies that</p>
+        <input type="text" id="certNameInput" class="cert-name-input" placeholder="Type your name here" oninput="updateCertName()">
+        <p class="cert-line">has successfully completed the</p>
+        <p class="cert-program">Criminal Liability Case Files Training Program</p>
+        <p class="cert-tier" id="cert-tier-line">Trainee Investigator</p>
+        <div class="cert-scores">
+          <div><span id="cert2-pre">0/10</span><br><small>Pre-Test</small></div>
+          <div><span id="cert2-post">0/10</span><br><small>Post-Test</small></div>
+          <div><span id="cert2-points">0</span><br><small>Case Points</small></div>
+        </div>
+        <p class="cert-date" id="cert-date"></p>
+      </div>
+      <div class="btn-row no-print" style="justify-content:center;">
+        <button class="btn gold" onclick="window.print()">🖨️ Print / Save Certificate</button>
+      </div>
+    </div>
+
+    <div class="btn-row no-print" style="justify-content:center;">
+      <button class="btn outline" onclick="location.reload()">Restart Training</button>
+    </div>
+  </div>
+
+  <footer class="note no-print">The Junior Justice Bureau · A gamified learning tool on criminal liability, built for Grade 7 learners.</footer>
+</div>
+
+<script>
+/* ====================== CONFIG ====================== */
+// Paste your Formspree endpoint below, e.g. "https://formspree.io/f/abcd1234"
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xaewwydo";
+
+/* ====================== SOUND ====================== */
+let soundOn = true;
+let audioCtx = null;
+
+function getAudioCtx(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type='sine', vol=0.15, delay=0){
+  if(!soundOn) return;
+  try{
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    const startAt = ctx.currentTime + delay;
+    gain.gain.setValueAtTime(vol, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.02);
+  }catch(e){ /* audio not available, fail silently */ }
+}
+
+function playClick(){ playTone(620, 0.05, 'square', 0.06); }
+function playCorrect(){ playTone(880, 0.14, 'sine', 0.15); playTone(1175, 0.18, 'sine', 0.13, 0.11); }
+function playWrong(){ playTone(220, 0.28, 'sawtooth', 0.10); }
+function playBadge(){ playTone(660, 0.12, 'sine', 0.15); playTone(880, 0.12, 'sine', 0.15, 0.11); playTone(1175, 0.28, 'sine', 0.16, 0.22); }
+function playTick(){ playTone(1000, 0.045, 'square', 0.045); }
+function playSubmit(){ playTone(500, 0.1, 'sine', 0.12); playTone(750, 0.16, 'sine', 0.12, 0.09); }
+
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn) playClick();
+}
+
+/* ====================== DATA ====================== */
+const sectionA = [
+  {q:"A felony is committed when there is deceit or fault.", opts:["True","False"], correct:0},
+  {q:"Which stage of a felony is present when the offender has performed all acts of execution but the crime was not produced?", opts:["Attempted","Frustrated","Consummated"], correct:1},
+  {q:"Self-defense is an example of a/an ____ circumstance.", opts:["Justifying","Exempting","Mitigating"], correct:0},
+  {q:"A person who directly forces or induces another to commit a crime is called a/an ____.", opts:["Principal","Accomplice","Accessory"], correct:0},
+  {q:"Voluntary surrender is considered a/an ____ circumstance.", opts:["Mitigating","Aggravating","Exempting"], correct:0},
+  {q:"An accessory is someone who takes part before the commission of a felony.", opts:["True","False"], correct:1},
+  {q:"Insanity, when proven, may serve as a/an ____ circumstance.", opts:["Exempting","Aggravating","Mitigating"], correct:0},
+  {q:"Treachery is an example of a/an ____ circumstance.", opts:["Aggravating","Mitigating","Justifying"], correct:0},
+  {q:"Criminal liability may be extinguished by the death of the offender.", opts:["True","False"], correct:0},
+  {q:"The three stages of execution of a felony are attempted, frustrated, and consummated.", opts:["True","False"], correct:0},
+];
+
+const sectionB = [
+  "I understand the elements that constitute a crime (felony).",
+  "I can identify the different stages of execution of a felony.",
+  "I understand circumstances that justify, exempt, mitigate, or aggravate criminal liability.",
+  "I can distinguish between a principal, accomplice, and accessory.",
+  "I understand how penalties correspond to different levels of criminal participation.",
+];
+
+const evalItems = [
+  {section:"A. Content Quality", items:[
+    "The content presented accurate and relevant information on criminal liability.",
+    "The topics were organized in a logical and easy-to-follow manner.",
+    "The website used age-appropriate and understandable language.",
+    "The examples and scenarios used helped clarify legal concepts.",
+  ]},
+  {section:"B. Usability / User Interface", items:[
+    "The website is easy to navigate.",
+    "The design and layout are visually appealing.",
+    "Instructions for each activity or game were clear.",
+    "The website functioned smoothly without technical issues.",
+  ]},
+  {section:"C. Engagement and Interactivity", items:[
+    "The gamified activities (quizzes, badges, points, and levels) made learning more enjoyable.",
+    "I was motivated to complete all modules or levels.",
+    "The website encouraged me to actively participate rather than passively read.",
+    "I would recommend this website to other students.",
+  ]},
+  {section:"D. Overall Effectiveness", items:[
+    "The website improved my understanding of criminal liability.",
+    "I feel more confident discussing criminal liability after using the website.",
+    "The gamified approach was more effective than traditional lecture-based learning.",
+    "I would like similar gamified learning tools to be used in other subjects.",
+  ]},
+];
+
+/* Game levels */
+const level1 = { // dolo vs culpa
+  title: "Case 1 — What Makes a Felony", tag:"DOLO OR CULPA?",
+  lesson:{
+    icon:"📖",
+    heading:"Briefing: What Makes a Felony",
+    points:[
+      "<b>Dolo (deceit/intent):</b> the person meant to do it. They planned it or acted on purpose, knowing it was wrong.",
+      "<b>Culpa (fault/negligence):</b> nobody meant for it to happen. It happened because someone was careless, reckless, or not paying attention.",
+      "Both dolo and culpa can make an act a felony — the law cares about how it happened, not just what happened."
+    ],
+    tip:"Quick test: ask yourself — did they plan/intend this, or did it happen by accident through carelessness?"
+  },
+  cases: [
+    {text:"Jasmine plans for days to take her classmate's phone without permission, then does it on purpose.", options:["Dolo (deceit/intent)","Culpa (fault/negligence)"], correct:0, why:"She acted with clear intent — that's dolo."},
+    {text:"Marco is texting while riding his bike and accidentally crashes into a food cart, damaging it.", options:["Dolo (deceit/intent)","Culpa (fault/negligence)"], correct:1, why:"No intent to harm — it happened through carelessness, which is culpa."},
+    {text:"A driver runs a red light because they weren't paying attention, and hits a parked car.", options:["Dolo (deceit/intent)","Culpa (fault/negligence)"], correct:1, why:"Lack of care/attention — that's culpa (fault), not intent."},
+    {text:"A student deliberately spreads a fake rumor to get another student in trouble.", options:["Dolo (deceit/intent)","Culpa (fault/negligence)"], correct:0, why:"Deliberate and planned — this is dolo."},
+  ]
+};
+
+const level2 = { // stages
+  title: "Case 2 — Stages of a Crime", tag:"ATTEMPTED, FRUSTRATED, OR CONSUMMATED?",
+  lesson:{
+    icon:"⏱️",
+    heading:"Briefing: Stages of a Crime",
+    points:[
+      "<b>Attempted:</b> the offender starts the act directly, but doesn't finish all the steps — something or someone stops them partway.",
+      "<b>Frustrated:</b> the offender finishes every step needed, but the crime still doesn't happen because of a cause outside their control.",
+      "<b>Consummated:</b> every step is done AND the intended result actually happens."
+    ],
+    tip:"Quick test: ask — did they finish all the steps? Did the result actually happen?"
+  },
+  cases: [
+    {text:"A thief reaches into a bag to grab a wallet, but a guard grabs his arm before he can pull it out.", options:["Attempted","Frustrated","Consummated"], correct:0, why:"He started the act but was stopped before finishing it — attempted."},
+    {text:"A person stabs a victim with the intent to kill and does everything needed, but the victim survives because of quick medical help.", options:["Attempted","Frustrated","Consummated"], correct:1, why:"All acts of execution were done, but the result was prevented by a cause outside the offender's control — frustrated."},
+    {text:"A shoplifter successfully walks out of the store with a stolen item in their bag.", options:["Attempted","Frustrated","Consummated"], correct:2, why:"The crime was fully completed — consummated."},
+    {text:"Someone throws a punch aiming to hit another student, but the punch is dodged completely and never lands.", options:["Attempted","Frustrated","Consummated"], correct:0, why:"Only some of the act happened before it was interrupted — attempted."},
+  ]
+};
+
+const level3 = { // circumstance sorter
+  title: "Case 3 — Sort the Circumstance", tag:"CLICK THE MATCHING BOX",
+  lesson:{
+    icon:"⚖️",
+    heading:"Briefing: Circumstances That Change Liability",
+    points:[
+      "<b>Justifying:</b> removes the crime entirely — the law says the act was actually lawful (like self-defense).",
+      "<b>Exempting:</b> the act is still wrong, but the person isn't criminally punished (like being a minor, or acting under uncontrollable fear).",
+      "<b>Mitigating:</b> lowers the penalty (like voluntary surrender).",
+      "<b>Aggravating:</b> raises the penalty (like treachery, or abusing superior strength)."
+    ],
+    tip:"Quick test: does it erase the crime (justifying), erase the punishment (exempting), lower it (mitigating), or raise it (aggravating)?"
+  },
+  bins: [
+    {key:"justifying", label:"Justifying"},
+    {key:"exempting", label:"Exempting"},
+    {key:"mitigating", label:"Mitigating"},
+    {key:"aggravating", label:"Aggravating"},
+  ],
+  cases: [
+    {text:"Defending yourself from an attacker using reasonable force.", correct:"justifying", why:"Self-defense removes the crime entirely — justifying."},
+    {text:"A person acts under an uncontrollable fear of an equal or greater injury.", correct:"exempting", why:"Irresistible force/uncontrollable fear removes criminal liability but not civil liability — exempting."},
+    {text:"The offender is under 15 years old at the time of the offense.", correct:"exempting", why:"Minority below the age of criminal responsibility is exempting."},
+    {text:"The offender voluntarily confessed and surrendered to authorities.", correct:"mitigating", why:"Voluntary surrender/confession lowers the penalty — mitigating."},
+    {text:"The crime was committed by a band of armed men taking advantage of superior strength.", correct:"aggravating", why:"Abuse of superior strength increases the penalty — aggravating."},
+    {text:"The offender committed the act to avoid an evil or injury that is real and greater than the harm caused.", correct:"justifying", why:"State of necessity is a justifying circumstance."},
+    {text:"The killing was committed with treachery, giving the victim no chance to defend themselves.", correct:"aggravating", why:"Treachery is a classic aggravating circumstance."},
+  ]
+};
+
+const level4 = { // principal/accomplice/accessory
+  title: "Case 4 — Who's Who", tag:"PRINCIPAL, ACCOMPLICE, OR ACCESSORY?",
+  lesson:{
+    icon:"🕵️",
+    heading:"Briefing: Who's Who in a Crime",
+    points:[
+      "<b>Principal:</b> directly commits the crime, forces/induces someone else to commit it, or is indispensable to it happening.",
+      "<b>Accomplice:</b> cooperates in the crime by helping before or during it, but their help isn't essential.",
+      "<b>Accessory:</b> only gets involved after the crime is already committed — like hiding evidence or helping the offender escape."
+    ],
+    tip:"Quick test: ask — did they do it, help make it happen, or just help clean up afterward?"
+  },
+  cases: [
+    {text:"Anna personally carries out the robbery herself, taking the items directly.", options:["Principal","Accomplice","Accessory"], correct:0, why:"She directly performed the act — principal by direct participation."},
+    {text:"Ben lends his crowbar knowing it will be used to break into a store, but doesn't take part in the actual break-in.", options:["Principal","Accomplice","Accessory"], correct:1, why:"He cooperated by providing means, but wasn't essential or indispensable — accomplice."},
+    {text:"Carlo hides his friend's stolen goods in his house after the theft to help him avoid getting caught.", options:["Principal","Accomplice","Accessory"], correct:2, why:"He helped after the crime was already committed — accessory."},
+    {text:"Diane convinces her friend to commit the theft and promises to split the profit; the friend then commits it.", options:["Principal","Accomplice","Accessory"], correct:0, why:"Inducing another to commit the crime makes her a principal by inducement."},
+  ]
+};
+
+const speedRoundBank = [
+  ...level1.cases.map(c=>({text:c.text, options:c.options, correct:c.correct})),
+  ...level2.cases.map(c=>({text:c.text, options:c.options, correct:c.correct})),
+  ...level4.cases.map(c=>({text:c.text, options:c.options, correct:c.correct})),
+  {text:"Which stage has the offender completing every act, and the crime is produced?", options:["Attempted","Frustrated","Consummated"], correct:2},
+  {text:"Minority (being under 15) is what kind of circumstance?", options:["Exempting","Aggravating","Justifying"], correct:0},
+  {text:"Treachery is what kind of circumstance?", options:["Mitigating","Aggravating","Exempting"], correct:1},
+];
+
+const speedRoundLevel = {
+  special:"speedround",
+  title: "Case 5 — Speed Round",
+  lesson:{
+    icon:"⏰",
+    heading:"Briefing: The Speed Round",
+    points:[
+      "This case pulls questions from everything you've learned so far — dolo/culpa, the stages of a crime, and who's who in a crime.",
+      "You'll have <b>5 minutes on the clock</b>. Answer as many rapid questions as you can before time runs out.",
+      "Correct answers are worth 5 points each. Wrong answers just move you to the next question — no penalty, so keep going."
+    ],
+    tip:"Trust your first instinct — you already trained for this."
+  }
+};
+
+/* ====================== STATE ====================== */
+let state = {
+  screen: "welcome",
+  pre: {sectionA:{}, sectionB:{}, score:0, conf:0},
+  post: {sectionA:{}, sectionB:{}, score:0, conf:0},
+  eval: {},
+  points: 0,
+  badges: [],
+  currentLevel: 0,
+  levelIndex: 0,
+  timerInterval: null,
+  timeLeft: 300,
+  streak: 0,
+  bestStreak: 0,
+  levelStats: {correct:0, total:0},
+  levelStartPoints: 0,
+};
+
+const screenOrder = ["welcome","pretest","pretest-result","gameintro","game","gamecomplete","posttest","posttest-result","evaluation","certificate"];
+const docketLabels = {
+  welcome:"Start", pretest:"Pre-Test","pretest-result":"Pre-Test",
+  gameintro:"Cases", game:"Cases","gamecomplete":"Cases",
+  posttest:"Post-Test","posttest-result":"Post-Test",
+  evaluation:"Survey", certificate:"Badge"
+};
+
+function renderDocket(){
+  const seen = [];
+  const uniqueSteps = ["welcome","pretest","gameintro","posttest","evaluation","certificate"];
+  const el = document.getElementById('docket');
+  const currentGroupIdx = uniqueSteps.findIndex(s => docketLabels[s] === docketLabels[state.screen]);
+  el.innerHTML = uniqueSteps.map((s,i)=>{
+    let cls = "tab";
+    if(i === currentGroupIdx) cls += " active";
+    else if(i < currentGroupIdx) cls += " done";
+    return `<div class="${cls}">${docketLabels[s]}</div>`;
+  }).join("");
+}
+
+function goTo(screenId){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screenId).classList.add('active');
+  state.screen = screenId;
+  renderDocket();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ====================== TEST RENDERING ====================== */
+function renderTest(prefix){
+  const secA = document.getElementById(prefix+'-sectionA');
+  const secB = document.getElementById(prefix+'-sectionB');
+  secA.innerHTML = sectionA.map((item,i)=>`
+    <div class="qblock">
+      <span class="qnum">Question ${i+1}</span>
+      <div class="qtext">${item.q}</div>
+      <div class="options" id="${prefix}-qa-${i}">
+        ${item.opts.map((o,j)=>`
+          <label class="opt" onclick="selectOpt('${prefix}','A',${i},${j})">
+            <input type="radio" name="${prefix}-a-${i}" style="display:none;">${o}
+          </label>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  secB.innerHTML = sectionB.map((item,i)=>`
+    <div class="qblock">
+      <span class="qnum">Statement ${i+1}</span>
+      <div class="qtext">${item}</div>
+      <div class="scale-row" id="${prefix}-qb-${i}">
+        ${[4,3,2,1].map(v=>`<div class="scale-opt" onclick="selectOpt('${prefix}','B',${i},${v})">${v}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function stateKey(prefix){
+  // renderTest/selectOpt use 'pretest'/'posttest' (to match DOM ids),
+  // but the state object stores results under 'pre'/'post'. Map between them.
+  if(prefix === 'pretest') return 'pre';
+  if(prefix === 'posttest') return 'post';
+  return prefix;
+}
+
+function selectOpt(prefix, section, qIndex, value){
+  playClick();
+  const store = state[stateKey(prefix)];
+  if(section === 'A'){
+    store.sectionA[qIndex] = value;
+    const wrap = document.getElementById(`${prefix}-qa-${qIndex}`);
+    [...wrap.children].forEach((el,idx)=> el.classList.toggle('selected', idx===value));
+  } else {
+    store.sectionB[qIndex] = value;
+    const wrap = document.getElementById(`${prefix}-qb-${qIndex}`);
+    [...wrap.children].forEach(el=> el.classList.toggle('selected', parseInt(el.textContent)===value));
+  }
+  checkTestComplete(prefix);
+}
+
+function checkTestComplete(prefix){
+  const store = state[stateKey(prefix)];
+  const aDone = Object.keys(store.sectionA).length === sectionA.length;
+  const bDone = Object.keys(store.sectionB).length === sectionB.length;
+  document.getElementById(prefix+'-submit').disabled = !(aDone && bDone);
+}
+
+function submitTest(prefix){
+  const store = state[prefix];
+  let score = 0;
+  sectionA.forEach((item,i)=>{ if(store.sectionA[i] === item.correct) score++; });
+  let conf = 0;
+  sectionB.forEach((item,i)=>{ conf += (store.sectionB[i] || 0); });
+  store.score = score;
+  store.conf = conf;
+
+  if(prefix === 'pre'){
+    document.getElementById('pre-score').textContent = score + '/10';
+    document.getElementById('pre-conf').textContent = conf + '/20';
+    goTo('pretest-result');
+  } else {
+    document.getElementById('post-score').textContent = score + '/10';
+    document.getElementById('post-conf').textContent = conf + '/20';
+    const change = score - state.pre.score;
+    document.getElementById('score-change').textContent = (change>=0?'+':'') + change;
+    goTo('posttest-result');
+  }
+}
+
+/* ====================== GAME ====================== */
+const gameLevels = [level1, level2, level3, level4, speedRoundLevel];
+
+function startGame(){
+  state.levelIndex = 0;
+  state.points = 0;
+  state.badges = [];
+  state.streak = 0;
+  state.bestStreak = 0;
+  goTo('game');
+  loadLevel();
+}
+
+function updateHud(){
+  document.getElementById('hud-points').textContent = state.points;
+}
+
+function renderCaseDots(){
+  const wrap = document.getElementById('case-dots');
+  wrap.innerHTML = gameLevels.map((_,i)=>{
+    let cls = 'dot';
+    if(i < state.levelIndex) cls += ' done';
+    else if(i === state.levelIndex) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('show'); void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(()=> t.classList.remove('show'), 1600);
+}
+
+function registerAnswer(isCorrect, basePts){
+  state.levelStats.total++;
+  let earned = 0;
+  if(isCorrect){
+    state.levelStats.correct++;
+    state.streak++;
+    if(state.streak > state.bestStreak) state.bestStreak = state.streak;
+    earned = basePts;
+    if(state.streak >= 3){
+      const bonus = Math.min(10, (state.streak - 2) * 2);
+      earned += bonus;
+      showToast(`🔥 Streak x${state.streak}! +${bonus} bonus`);
+    }
+  } else {
+    state.streak = 0;
+  }
+  state.points += earned;
+  updateHud();
+  const streakEl = document.getElementById('hud-streak');
+  document.getElementById('streak-num').textContent = state.streak;
+  streakEl.style.display = state.streak >= 2 ? 'inline-flex' : 'none';
+  return earned;
+}
+
+function loadLevel(){
+  updateHud();
+  document.getElementById('hud-timer-wrap').style.display = 'none';
+  clearInterval(state.timerInterval);
+  state.levelStats = {correct:0, total:0};
+  state.levelStartPoints = state.points;
+  const lvl = gameLevels[state.levelIndex];
+  document.getElementById('level-pill').textContent = `Case ${state.levelIndex+1} of 5`;
+  renderCaseDots();
+  showLessonIntro(lvl);
+}
+
+function showLessonIntro(lvl){
+  const content = document.getElementById('game-content');
+  const l = lvl.lesson;
+  content.innerHTML = `
+    <div class="lesson-card">
+      <div class="lesson-icon">${l.icon}</div>
+      <h2 class="title">${l.heading}</h2>
+      <ul class="lesson-points">
+        ${l.points.map(p=>`<li>${p}</li>`).join('')}
+      </ul>
+      <div class="lesson-tip">💡 ${l.tip}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn gold" onclick="beginLevelCases()">Begin Case ${state.levelIndex+1} →</button>
+    </div>
+  `;
+}
+
+function beginLevelCases(){
+  const lvl = gameLevels[state.levelIndex];
+  if(lvl.special === 'speedround'){
+    loadSpeedRound(lvl);
+  } else if(lvl.bins){
+    loadSorterLevel(lvl);
+  } else {
+    loadMCLevel(lvl);
+  }
+}
+
+function loadMCLevel(lvl){
+  let idx = 0;
+  const content = document.getElementById('game-content');
+
+  function render(){
+    if(idx >= lvl.cases.length){ finishLevel(); return; }
+    const c = lvl.cases[idx];
+    content.innerHTML = `
+      <h2 class="title">${lvl.title}</h2>
+      <span class="eyebrow">${lvl.tag}</span>
+      <div class="progressbar"><div style="width:${(idx/lvl.cases.length*100).toFixed(0)}%"></div></div>
+      <div class="case-file"><span class="tag">Case File #${idx+1} of ${lvl.cases.length}</span><p>${c.text}</p></div>
+      <div class="options" id="mc-options"></div>
+      <div class="feedback" id="mc-feedback"></div>
+      <div class="btn-row"><button class="btn gold" id="mc-next" style="display:none;" onclick="mcNext()">Next Case →</button></div>
+    `;
+    const opts = document.getElementById('mc-options');
+    opts.innerHTML = c.options.map((o,j)=>`<label class="opt" onclick="mcAnswer(${j})">${o}</label>`).join('');
+  }
+
+  window.mcAnswer = function(j){
+    const c = lvl.cases[idx];
+    const opts = document.getElementById('mc-options');
+    [...opts.children].forEach((el,k)=>{
+      el.onclick = null;
+      if(k === c.correct) el.classList.add('selected');
+    });
+    const fb = document.getElementById('mc-feedback');
+    const isCorrect = j === c.correct;
+    const earned = registerAnswer(isCorrect, 10);
+    if(isCorrect){
+      triggerStamp(); playCorrect();
+      fb.className = 'feedback correct'; fb.textContent = `✓ Correct (+${earned}) — ` + c.why;
+    } else {
+      playWrong();
+      fb.className = 'feedback wrong'; fb.textContent = '✗ Not quite — ' + c.why;
+    }
+    document.getElementById('mc-next').style.display = 'inline-block';
+  };
+  window.mcNext = function(){ idx++; render(); };
+  render();
+}
+
+function loadSorterLevel(lvl){
+  let idx = 0;
+  const content = document.getElementById('game-content');
+
+  function render(){
+    if(idx >= lvl.cases.length){ finishLevel(); return; }
+    const c = lvl.cases[idx];
+    content.innerHTML = `
+      <h2 class="title">${lvl.title}</h2>
+      <span class="eyebrow">${lvl.tag}</span>
+      <div class="progressbar"><div style="width:${(idx/lvl.cases.length*100).toFixed(0)}%"></div></div>
+      <div class="case-file"><span class="tag">Case File #${idx+1} of ${lvl.cases.length}</span><p>${c.text}</p></div>
+      <div class="bin-row" id="bin-row">
+        ${lvl.bins.map(b=>`<div class="bin ${b.key}" onclick="sortAnswer('${b.key}')">${b.label}</div>`).join('')}
+      </div>
+      <div class="feedback" id="sort-feedback"></div>
+      <div class="btn-row"><button class="btn gold" id="sort-next" style="display:none;" onclick="sortNext()">Next Case →</button></div>
+    `;
+  }
+  window.sortAnswer = function(key){
+    const c = lvl.cases[idx];
+    const bins = document.getElementById('bin-row');
+    [...bins.children].forEach(el=> el.onclick = null);
+    const fb = document.getElementById('sort-feedback');
+    const isCorrect = key === c.correct;
+    const earned = registerAnswer(isCorrect, 10);
+    if(isCorrect){
+      triggerStamp(); playCorrect();
+      fb.className = 'feedback correct'; fb.textContent = `✓ Correct (+${earned}) — ` + c.why;
+    } else {
+      playWrong();
+      fb.className = 'feedback wrong'; fb.textContent = '✗ Not quite — ' + c.why;
+    }
+    document.getElementById('sort-next').style.display = 'inline-block';
+  };
+  window.sortNext = function(){ idx++; render(); };
+  render();
+}
+
+function loadSpeedRound(lvl){
+  const content = document.getElementById('game-content');
+  const shuffled = [...speedRoundBank];
+  let idx = 0;
+  document.getElementById('hud-timer-wrap').style.display = 'block';
+  state.timeLeft = 300;
+  updateTimerDisplay();
+
+  state.timerInterval = setInterval(()=>{
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft <= 10 && state.timeLeft > 0) playTick();
+    if(state.timeLeft <= 0){
+      clearInterval(state.timerInterval);
+      endSpeedRound();
+    }
+  }, 1000);
+
+  function updateTimerDisplay(){
+    const m = String(Math.floor(state.timeLeft/60)).padStart(2,'0');
+    const s = String(state.timeLeft%60).padStart(2,'0');
+    const el = document.getElementById('hud-timer');
+    el.textContent = `${m}:${s}`;
+    el.classList.toggle('low', state.timeLeft <= 30);
+  }
+
+  function render(){
+    if(idx >= shuffled.length){ endSpeedRound(); return; }
+    const c = shuffled[idx];
+    content.innerHTML = `
+      <h2 class="title">${lvl.title}</h2>
+      <span class="eyebrow">ANSWER AS MANY AS YOU CAN BEFORE TIME RUNS OUT</span>
+      <div class="case-file"><span class="tag">Rapid Question ${idx+1} / ${shuffled.length}</span><p>${c.text}</p></div>
+      <div class="options" id="sr-options"></div>
+    `;
+    const opts = document.getElementById('sr-options');
+    opts.innerHTML = c.options.map((o,j)=>`<label class="opt" onclick="srAnswer(${j})">${o}</label>`).join('');
+  }
+  window.srAnswer = function(j){
+    const c = shuffled[idx];
+    const isCorrect = j === c.correct;
+    registerAnswer(isCorrect, 5);
+    if(isCorrect){ triggerStamp(); playCorrect(); }
+    else { playWrong(); }
+    idx++;
+    render();
+  };
+  function endSpeedRound(){
+    clearInterval(state.timerInterval);
+    document.getElementById('hud-timer-wrap').style.display = 'none';
+    finishLevel();
+  }
+  render();
+}
+
+function triggerStamp(){
+  const stamp = document.getElementById('gavelStamp');
+  stamp.classList.remove('show'); void stamp.offsetWidth;
+  stamp.classList.add('show');
+}
+
+function finishLevel(){
+  showLevelClear();
+}
+
+function showLevelClear(){
+  const stats = state.levelStats;
+  const pct = stats.total ? stats.correct / stats.total : 1;
+  const stars = pct >= 0.9 ? 3 : (pct >= 0.6 ? 2 : 1);
+  const earnedThisLevel = state.points - state.levelStartPoints;
+  const isLastLevel = state.levelIndex >= gameLevels.length - 1;
+
+  playBadge();
+  const content = document.getElementById('game-content');
+  content.innerHTML = `
+    <div style="text-align:center;">
+      <span class="eyebrow">Case Closed</span>
+      <h2 class="title">${gameLevels[state.levelIndex].title.replace(/^Case \d+ — /,'')}</h2>
+      <div class="clear-stars">
+        ${[1,2,3].map(n=> n<=stars ? '⭐' : '<span class="off">⭐</span>').join('')}
+      </div>
+      <div class="clear-stats">
+        <div class="box"><div class="n">${stats.correct}/${stats.total}</div><div class="l">Correct</div></div>
+        <div class="box"><div class="n">+${earnedThisLevel}</div><div class="l">Points Earned</div></div>
+        <div class="box"><div class="n">${state.bestStreak}</div><div class="l">Best Streak</div></div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn gold" onclick="advanceLevel()">${isLastLevel ? 'See Final Results →' : 'Continue to Case ' + (state.levelIndex+2) + ' →'}</button>
+    </div>
+  `;
+}
+
+function advanceLevel(){
+  state.levelIndex++;
+  if(state.levelIndex >= gameLevels.length){
+    endGame();
+  } else {
+    loadLevel();
+  }
+}
+
+function endGame(){
+  clearInterval(state.timerInterval);
+  renderCaseDots();
+  const pts = state.points;
+  const badges = [];
+  if(pts >= 20) badges.push({ic:'🥉', name:'Bronze Gavel', desc:'Completed initial cases'});
+  if(pts >= 60) badges.push({ic:'🥈', name:'Silver Scale', desc:'Solid case-solving record'});
+  if(pts >= 100) badges.push({ic:'🥇', name:'Gold Robe', desc:'Excellent legal reasoning'});
+  if(pts >= 140) badges.push({ic:'🏅', name:'Justice Champion', desc:'Top marks across all cases'});
+  state.badges = badges;
+  if(badges.length > 0) playBadge(); else playSubmit();
+
+  document.getElementById('game-final-points').textContent = pts;
+  document.getElementById('badges-earned').innerHTML = badges.length
+    ? badges.map(b=>`<div class="badge-earned"><span class="ic">${b.ic}</span><span class="txt"><b>${b.name}</b>${b.desc}</span></div>`).join('')
+    : `<p class="lede">Keep training — badges unlock at 20+ points.</p>`;
+  goTo('gamecomplete');
+}
+
+/* ====================== EVALUATION ====================== */
+function renderEval(){
+  const content = document.getElementById('eval-content');
+  let counter = 0;
+  content.innerHTML = evalItems.map(group=>{
+    const rows = group.items.map(stmt=>{
+      const myIndex = counter++;
+      return `
+      <div class="qblock">
+        <div class="qtext" style="font-size:14.5px;">${stmt}</div>
+        <div class="scale-row" id="eval-q-${myIndex}">
+          ${[5,4,3,2,1].map(v=>`<div class="scale-opt" onclick="selectEval(${myIndex},${v})">${v}</div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    return `<h2 class="title" style="font-size:18px; margin-top:18px;">${group.section}</h2>${rows}`;
+  }).join('');
+}
+const totalEvalItems = evalItems.reduce((a,g)=>a+g.items.length,0);
+
+function selectEval(i, val){
+  playClick();
+  state.eval[i] = val;
+  const wrap = document.getElementById('eval-q-'+i);
+  [...wrap.children].forEach(el=> el.classList.toggle('selected', parseInt(el.textContent)===val));
+  document.getElementById('eval-submit').disabled = Object.keys(state.eval).length !== totalEvalItems;
+}
+
+/* ====================== FORMSPREE SUBMISSION ====================== */
+function buildResultsPayload(){
+  const payload = {
+    submitted_at: new Date().toLocaleString(),
+    pretest_score: state.pre.score + '/10',
+    pretest_confidence_total: state.pre.conf + '/20',
+    posttest_score: state.post.score + '/10',
+    posttest_confidence_total: state.post.conf + '/20',
+    score_change: (state.post.score - state.pre.score >= 0 ? '+' : '') + (state.post.score - state.pre.score),
+    game_points: state.points,
+    badges_earned: state.badges.length ? state.badges.map(b=>b.name).join(', ') : 'None',
+  };
+  sectionA.forEach((item,i)=>{
+    payload['pretest_q' + (i+1)] = item.opts[state.pre.sectionA[i]] ?? '';
+    payload['posttest_q' + (i+1)] = item.opts[state.post.sectionA[i]] ?? '';
+  });
+  sectionB.forEach((stmt,i)=>{
+    payload['pretest_confidence_' + (i+1)] = state.pre.sectionB[i] ?? '';
+    payload['posttest_confidence_' + (i+1)] = state.post.sectionB[i] ?? '';
+  });
+  let counter = 0;
+  evalItems.forEach(group=>{
+    group.items.forEach(stmt=>{
+      payload['eval_' + (counter+1) + '_rating'] = state.eval[counter] ?? '';
+      counter++;
+    });
+  });
+  return payload;
+}
+
+async function submitToFormspree(){
+  const statusEl = document.getElementById('submit-status');
+  if(!FORMSPREE_ENDPOINT || FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')){
+    if(statusEl) statusEl.innerHTML = 'Results not submitted — Formspree endpoint not configured.';
+    return;
+  }
+  if(statusEl) statusEl.textContent = 'Sending your results…';
+  try{
+    // Using FormData (not raw JSON) intentionally: it's a CORS-safelisted
+    // content type so the browser sends it as a "simple request" with no
+    // preflight OPTIONS call — the same format Formspree's own <form> tags use,
+    // so it's the most reliable way to submit from a plain static HTML file.
+    const fd = new FormData();
+    Object.entries(buildResultsPayload()).forEach(([k,v]) => fd.append(k, v));
+
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: {'Accept':'application/json'},
+      body: fd
+    });
+
+    if(res.ok){
+      if(statusEl) statusEl.textContent = 'Your results were recorded. Thank you!';
+    } else {
+      let detail = '';
+      try{
+        const data = await res.json();
+        detail = (data && data.errors) ? data.errors.map(e=>e.message).join('; ') : JSON.stringify(data);
+      }catch(_e){ detail = res.status + ' ' + res.statusText; }
+      console.error('Formspree submission failed:', detail);
+      if(statusEl) statusEl.innerHTML = `Could not submit results (${detail}). <a href="#" onclick="submitToFormspree(); return false;" style="color:var(--crimson); text-decoration:underline;">Retry</a>`;
+    }
+  }catch(e){
+    console.error('Formspree submission error:', e);
+    if(statusEl) statusEl.innerHTML = `Could not submit results — check your internet connection. <a href="#" onclick="submitToFormspree(); return false;" style="color:var(--crimson); text-decoration:underline;">Retry</a>`;
+  }
+}
+
+function getMasteryFeedback(){
+  const pre = state.pre.score, post = state.post.score;
+  const change = post - pre;
+
+  // Tier reflects DEMONSTRATED knowledge on the post-test — not game points.
+  let tier, icon;
+  if(post >= 9){ tier = 'Distinguished Investigator'; icon = '🏅'; }
+  else if(post >= 7){ tier = 'Proficient Investigator'; icon = '🥇'; }
+  else if(post >= 5){ tier = 'Developing Investigator'; icon = '🥈'; }
+  else { tier = 'Trainee Investigator'; icon = '🥉'; }
+
+  let title, body, growth;
+  if(change > 0){
+    title = `Great Growth, ${tier.split(' ')[0]}!`;
+    body = `You completed the Junior Justice Bureau training program.`;
+    growth = `You improved by ${change} point${change===1?'':'s'} from your pre-test — from ${pre}/10 up to ${post}/10. Nice work.`;
+  } else if(change === 0){
+    title = `Training Complete`;
+    body = `You completed the Junior Justice Bureau training program.`;
+    growth = `Your post-test score matched your pre-test at ${post}/10. Revisiting the case briefings could help you push higher.`;
+  } else {
+    title = `Training Complete — Keep Practicing`;
+    body = `You completed the Junior Justice Bureau training program.`;
+    growth = `Your post-test score (${post}/10) came in lower than your pre-test (${pre}/10). That's worth a second look — try reviewing the case briefings and retaking the training.`;
+  }
+  return {tier, icon, title, body, growth};
+}
+
+function updateCertName(){
+  // no-op hook kept for clarity/extensibility if live-preview elsewhere is added later
+}
+
+function finishEvaluation(){
+  const fb = getMasteryFeedback();
+
+  document.getElementById('cert-pre').textContent = state.pre.score + '/10';
+  document.getElementById('cert-post').textContent = state.post.score + '/10';
+  document.getElementById('cert-points').textContent = state.points;
+  document.getElementById('cert-title').textContent = fb.title;
+  document.getElementById('cert-icon').textContent = fb.icon;
+  document.getElementById('cert-body').textContent = fb.body;
+  document.getElementById('cert-growth').textContent = fb.growth;
+
+  document.getElementById('cert-game-badges').innerHTML = state.badges.length
+    ? state.badges.map(b=>`<div class="badge-earned"><span class="ic">${b.ic}</span><span class="txt"><b>${b.name}</b>${b.desc}</span></div>`).join('')
+    : `<p class="lede" style="margin:0;">No Field Training badges this run — badges there track case points, separate from your test scores below.</p>`;
+
+  // Printable certificate
+  document.getElementById('cert-tier-line').textContent = fb.tier;
+  document.getElementById('cert2-pre').textContent = state.pre.score + '/10';
+  document.getElementById('cert2-post').textContent = state.post.score + '/10';
+  document.getElementById('cert2-points').textContent = state.points;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+
+  playSubmit();
+  goTo('certificate');
+  submitToFormspree();
+}
+
+/* ====================== INIT ====================== */
+renderTest('pretest');
+renderTest('posttest');
+renderEval();
+renderDocket();
+</script>
+</body>
+</html>
